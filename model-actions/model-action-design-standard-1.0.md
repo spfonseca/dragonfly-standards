@@ -589,10 +589,12 @@ waits on are all decided from the outcome, and one vocabulary serves them.
 
 ### 12.1 Act as the acting user.
 
-[REQUIRED] Every API call an action makes shall carry the acting user's own token, and the
-implementation shall hold no credential that reaches further. *Rationale:* Each service then
-authorizes the call as it authorizes any caller, and a model can do through an action only what
-its user may do.
+[REQUIRED] Every API call an action makes shall carry a token exchanged for that API, whose subject
+is the acting user and whose `azp` names the AI Model Service, as the RESTful API Design Standard
+§13.10 sets out. The AI Model Service exchanges the token the caller presented for each API an
+action calls, never passes the caller's token on, and holds no credential that reaches further.
+*Rationale:* Each service then authorizes the call as it authorizes any caller and records that the
+AI Model Service acted, and a model can do through an action only what its user may do.
 
 ### 12.2 Stay within the acting user's organization.
 
