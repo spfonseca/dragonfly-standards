@@ -7,7 +7,7 @@ description: >-
 adoptionMetrics:
   - Share of model actions that pass every release check
   - Number of global actions in the published catalog
-  - Largest number of actions offered to a model on any one view, and for any one piece of work
+  - Largest number of actions offered to a model on any one view, and at once over MCP
   - Share of experiences whose every control has a declared action or a recorded reason for having none
   - Share of model actions with an evaluation case for each way of asking
 impactMetrics:
@@ -124,13 +124,16 @@ apart:
 agent or an outside client has no screen. One set that tried to serve both would offer each model
 actions it has no way to carry out.
 
-### 1.2 Give each action name one meaning.
+### 1.2 Give each action name one meaning within its kind.
 
-[REQUIRED] An action name shall mean one thing across all model actions of both kinds. Experiences
-that share an action share one declaration. No argument shall change which thing an action does or
-which effects it has. *Rationale:* A model learns an action by its name, and permissions, approval
-and the record of what a model did are decided from it. Two actions under one name, or an argument
-that turns a read into a delete, defeat all of these.
+[REQUIRED] An action name shall mean one thing among the actions of its kind: one thing among the
+application actions, and one thing among the MCP actions. Experiences that share an application
+action share one declaration. An MCP action may keep the name of the application action it comes
+from or take one suited to its own use. No argument shall change which thing an action does or which
+effects it has. *Rationale:* A model learns an action by its name, and permissions, approval and the
+record of what a model did are decided from it. A model is offered actions of one kind (guideline
+1.1), so a name keeps one meaning for every model that meets it. Two actions under one name in one
+kind, or an argument that turns a read into a delete, defeat all of these.
 
 ### 1.3 Publish what an action says, and keep what it does where it is carried out.
 
@@ -141,8 +144,9 @@ that code in the release that publishes it, and every binding or implementation 
 
 ### 1.4 Keep what a model is offered small.
 
-[REQUIRED] A model shall be offered the actions that fit its work and no others. The limits are in
-guidelines 8.4 and 13.2. *Rationale:* Every offered action is sent to the model with every request,
+[REQUIRED] A model shall be offered the actions that fit its work and no others. A model in a chat
+is offered at most forty on one view (guideline 8.4), and a model offered MCP actions at most twenty
+at once (guideline 13.2). *Rationale:* Every offered action is sent to the model with every request,
 a model chooses less reliably from a longer list, and an action a model is not offered is one it
 cannot be talked into calling.
 
@@ -283,7 +287,7 @@ by its name and description, and only a model's choice tests them.
 | Check | What it proves |
 |---|---|
 | Every declaration has a binding or an implementation, and each of those a declaration | What is published can run, and what can run is published. |
-| One meaning for each name | Each action name has one declaration. |
+| One meaning for each name | Each action name has one declaration among the actions of its kind. |
 | Name and effect agree | An action whose only effect is `READ` begins `read_`, and no other does. |
 | Every action and argument is described | Each action and each argument has a description. |
 | Arguments are closed | Each argument schema accepts no undeclared argument. |
@@ -635,12 +639,13 @@ agent working alone. The action is the same for both.
 call is offered the actions its task names. *Rationale:* An action a model is not offered is one it
 cannot be talked into calling, whatever it reads while it works.
 
-### 13.2 Keep what one caller is offered within fifteen actions.
+### 13.2 Offer a model at most twenty actions at once.
 
-[RECOMMENDED] A model should be offered at most fifteen actions for one piece of work.
-*Rationale:* A model chooses less accurately from a long list, and every definition offered is
-sent with every request. [REQUIRED] A set that passes fifteen shall be divided by the kind of work
-it serves, and a caller offered the part its work needs.
+[REQUIRED] A model shall be offered at most twenty MCP actions at once. An agent's model call meets
+the limit through its template, which names at most twenty. An outside client whose list is longer
+meets it by searching: the client keeps the list out of its model's context and lets the model search
+it, so the model holds the actions a search returns. *Rationale:* A model chooses less accurately from
+a long list, and every definition offered is sent with every request.
 
 ### 13.3 Offer an action only where it can run.
 
