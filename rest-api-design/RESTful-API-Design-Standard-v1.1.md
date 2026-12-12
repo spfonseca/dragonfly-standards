@@ -284,7 +284,7 @@ shall observe, §8.11, which reserves the path segment that tells the two apart.
 - The media type is the format's IANA-registered media type, or `application/xml` for an XML format that has none.
 - The diagram type lists the media type among its representations.
 - It is offered on the diagram and on each of its past revisions.
-- A create carries the document as a string in its JSON body, with its media type: `"interchange": {"mediaType": "application/xml", "document": "<definitions …>"}`. The service assigns every identifier; the document's own identifiers serve only to resolve its references.
+- A create carries the document as `Content` in text form (Governed Content Standard §2.4): `"interchange": {"dataContentType": "application/xml", "data": "<definitions …>"}`. The service assigns every identifier; the document's own identifiers serve only to resolve its references.
 - A document that holds a construct the diagram type does not hold is refused with a problem that names each such construct.
 
 *Rationale:* A consumer exchanges diagrams with other tools in the format the notation's standard defines, with no converter of its own, and nothing it sends is lost without being told. *Example:* A BPMN Process Diagram read with `Accept: application/xml` returns a BPMN 2.0 XML document that validates against the OMG BPMN 2.0 XML schemas, with its BPMN DI.
@@ -1199,6 +1199,10 @@ paths:
       x-api-name: Register Model Version API
       x-api-type: ENTITY
 ```
+
+### 21.8 Declare every attribute, and hold a document as Content.
+
+[REQUIRED] No schema in a contract, in the resource schemas it references, or in an event type's payload schema shall be open: each object schema lists its `properties`, each array schema gives its `items`, and each attribute's schema states its value. An attribute that holds a document `$ref`s the platform's `Content` schema, as the Governed Content Standard defines it. `dragonfly-deliver audit-contract` reports each open schema as a finding of this guideline. *Rationale:* A declared attribute is one every consumer, generated client and compatibility check can read; a document held as `Content` carries the media type and the pinned schema that govern it. *Example:* `"settings": {"type": "object", "properties": {"period": {"type": "string", "enum": ["DAY", "WEEK", "MONTH"]}}}`; `"specification": {"$ref": "content-schema.json"}`
 
 ## 22. Observability
 
