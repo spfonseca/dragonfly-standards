@@ -176,11 +176,16 @@ and the thing the record shows.
 *Rationale:* Approval, what a model may be offered, and the record of what a model did are all
 decided from the effect.
 
-### 2.3 Begin the name of an action that only reads with `read_`.
+### 2.3 Begin the name of an action that only reads with `find_` or `read_`.
 
-[REQUIRED] An action whose only effect is `READ` shall have a name beginning `read_`, and no other
-action's name shall begin so. *Rationale:* A model, and the person approving a call, can tell from
-the name alone that nothing will change.
+[REQUIRED] An action whose only effect is `READ` shall have a name beginning `find_` or `read_`, and
+no other action's name shall begin with either. An action beginning `find_` takes criteria and
+returns the records that meet them, as a list. An action beginning `read_` reads one record a person
+names, or a part of it. An application action takes its prefix from guideline 6.4. *Rationale:* A
+model, and the person approving a call, can tell from the name alone that nothing will change, and
+can tell whether the call picks records or reads one.
+*Example:* `find_standards` takes the part of the solution a piece of work is and returns the
+standards that apply to it. `read_stored_standards` reads APIDS, or its section on versioning.
 
 ### 2.4 Keep reading and writing in separate actions.
 
@@ -288,7 +293,7 @@ by its name and description, and only a model's choice tests them.
 |---|---|
 | Every declaration has a binding or an implementation, and each of those a declaration | What is published can run, and what can run is published. |
 | One meaning for each name | Each action name has one declaration among the actions of its kind. |
-| Name and effect agree | An action whose only effect is `READ` begins `read_`, and no other does. |
+| Name and effect agree | An action whose only effect is `READ` begins `find_` or `read_`, and no other does. |
 | Every action and argument is described | Each action and each argument has a description. |
 | Arguments are closed | Each argument schema accepts no undeclared argument. |
 | No identifier crosses | No argument or result field is declared as an identifier. |
@@ -533,12 +538,12 @@ action, and a task that needs several operations has one action that makes them 
 that does a fragment of a task a person states has no action of its own. *Rationale:* An API is
 shaped for software that knows which record it wants and holds its identifier. A set generated from
 an API gives a model hundreds of operations that each do a fragment of a task.
-*Example:* A person asks seven things of the Authoring Service's documents: find or read a
-document, start one, rename or redescribe one, remove one, add a section, change a section and
-remove a section. They are the actions `read_documents`, `create_document`, `update_document`,
-`delete_document`, `add_document_section`, `update_document_section` and
+*Example:* A person asks eight things of the Authoring Service's documents: find documents,
+read one, start one, rename or redescribe one, remove one, add a section, change a section and
+remove a section. They are the actions `find_documents`, `read_document`, `create_document`,
+`update_document`, `delete_document`, `add_document_section`, `update_document_section` and
 `delete_document_section`. Listing a document's sections and reading one section by its identifier
-are fragments of reading a document, so `read_documents` does both and neither has an action of its
+are fragments of reading a document, so `read_document` does both and neither has an action of its
 own.
 
 ### 10.4 Make an action deterministic.
@@ -678,10 +683,12 @@ a new action. The earlier action stays, marked as deprecated with the action tha
 for a stated period. An optional argument may be added to an action in place. *Rationale:* Agent
 task templates name actions, and an outside client holds the definitions it was sent.
 
-### 13.5 Give every action an owner.
+### 13.5 Answer for every action through the service that carries it out.
 
-[REQUIRED] Each action shall name the team that owns it. *Rationale:* An action spans several APIs,
-and when one of them changes somebody must be the one who answers for the action.
+[REQUIRED] An action's owner shall be the steward of the service whose release holds its
+implementation, as the service registry records it. *Rationale:* An action spans several APIs,
+and when one of them changes somebody must be the one who answers for the action. The service that
+carries the action out already names that person, so the action names no owner of its own.
 
 ### 13.6 Keep a tool's protocol definition level with its declaration.
 
@@ -699,7 +706,7 @@ hold:
 | Effects and operations agree | An action whose only effect is `READ` reaches only operations that read, and an action that reaches a writing operation declares a writing effect. |
 | Every operation reached is declared | The operations the implementation calls are the operations the declaration lists. |
 | Every result is declared and bounded | Each action has a result schema, and each list in it has a stated limit. |
-| Every action has an owner | Each action names the team that owns it. |
+| Every action has an owner | The service whose release publishes the actions has a steward in the service registry. |
 | A writing action is safe to repeat | Each action that writes accepts an idempotency key and derives one when none is sent. |
 
 *Rationale:* These are the rules that let an agent's permissions be known in advance and its work
