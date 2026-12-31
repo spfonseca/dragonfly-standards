@@ -40,7 +40,7 @@ industryReferences:
 | **Version** | 1.0 |
 | **Status** | Draft |
 | **Author** | Steven Fonseca |
-| **Last Updated** | 2026-12-07 |
+| **Last Updated** | 2026-12-30 |
 
 ## Purpose
 
@@ -528,9 +528,18 @@ dependencies and resolves each owner's name, and returns one answer.
 ### 10.3 Keep the set of actions apart from the shape of the APIs.
 
 [REQUIRED] An MCP action shall follow the task it serves and no one API operation. The set of
-actions shall be authored, action by action. *Rationale:* An API is shaped for software that knows
-which record it wants and holds its identifier. A set generated from an API gives a model hundreds
-of operations that each do a fragment of a task.
+actions shall be authored, action by action. A task that one API operation carries out has one
+action, and a task that needs several operations has one action that makes them all. An operation
+that does a fragment of a task a person states has no action of its own. *Rationale:* An API is
+shaped for software that knows which record it wants and holds its identifier. A set generated from
+an API gives a model hundreds of operations that each do a fragment of a task.
+*Example:* A person asks seven things of the Authoring Service's documents: find or read a
+document, start one, rename or redescribe one, remove one, add a section, change a section and
+remove a section. They are the actions `read_documents`, `create_document`, `update_document`,
+`delete_document`, `add_document_section`, `update_document_section` and
+`delete_document_section`. Listing a document's sections and reading one section by its identifier
+are fragments of reading a document, so `read_documents` does both and neither has an action of its
+own.
 
 ### 10.4 Make an action deterministic.
 
@@ -590,11 +599,11 @@ waits on are all decided from the outcome, and one vocabulary serves them.
 ### 12.1 Act as the acting user.
 
 [REQUIRED] Every API call an action makes shall carry a token exchanged for that API, whose subject
-is the acting user and whose `azp` names the AI Model Service, as the RESTful API Design Standard
-§13.10 sets out. The AI Model Service exchanges the token the caller presented for each API an
+is the acting user and whose `azp` names the MCP Service, as the RESTful API Design Standard
+§13.10 sets out. The MCP Service exchanges the token the caller presented for each API an
 action calls, never passes the caller's token on, and holds no credential that reaches further.
 *Rationale:* Each service then authorizes the call as it authorizes any caller and records that the
-AI Model Service acted, and a model can do through an action only what its user may do.
+MCP Service acted, and a model can do through an action only what its user may do.
 
 ### 12.2 Stay within the acting user's organization.
 
@@ -609,9 +618,16 @@ leaves three records changed and a model unsure what happened.
 
 ### 12.4 Make a write safe to repeat.
 
-[REQUIRED] An action that writes shall accept an idempotency key from its caller, pass a key
-derived from it on every write, and apply a repeated call once. *Rationale:* A caller that gets no
-answer calls again. The second call must change nothing the first already changed.
+[REQUIRED] An action that writes shall apply a repeated call once. It shall accept an idempotency
+key from a caller that sends one, and shall derive a key from the acting user, the action's name
+and its arguments when the caller sends none. It shall pass a key derived from that key on every
+write. *Rationale:* A caller that gets no answer calls again, and the second call must change
+nothing the first already changed. A model invents a key unreliably, reusing one for a new call or
+changing it on a retry, so a call from a model is keyed by what it asks for. A caller that runs its
+own retries, such as an agent's runtime, sends its key and is answered by it.
+*Example:* Claude Code calls `add_document_section` twice with the same document, title and
+blocks, sending no key. Both calls carry the key derived from the user, the action and those
+arguments, and the second is answered with the section the first added.
 
 ### 12.5 Undo what was written when a later write fails.
 
@@ -684,7 +700,7 @@ hold:
 | Every operation reached is declared | The operations the implementation calls are the operations the declaration lists. |
 | Every result is declared and bounded | Each action has a result schema, and each list in it has a stated limit. |
 | Every action has an owner | Each action names the team that owns it. |
-| A writing action is safe to repeat | Each action that writes accepts an idempotency key. |
+| A writing action is safe to repeat | Each action that writes accepts an idempotency key and derives one when none is sent. |
 
 *Rationale:* These are the rules that let an agent's permissions be known in advance and its work
 be undone, and a release is where they are proved.
